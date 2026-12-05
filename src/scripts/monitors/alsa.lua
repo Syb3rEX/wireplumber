@@ -414,6 +414,16 @@ function createNode(parent, id, obj_type, factory, properties)
       priority = priority + 100
     end
 
+    -- A playback device meant for the "phone" role, like the chat output of
+    -- a game/chat headset, sits next to one meant for everything else, which
+    -- should be preferred. Device numbers would rank the chat output first
+    -- when it is device 0, so take away more than that bonus.
+    local roles = properties["device.intended_roles"]
+    if stream == "playback" and roles and
+        (" " .. roles .. " "):find(" phone ", 1, true) then
+      priority = priority - 300
+    end
+
     properties["priority.driver"] = priority
     properties["priority.session"] = priority
   end
